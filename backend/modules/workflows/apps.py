@@ -2,4 +2,4 @@ from django.apps import AppConfig
 
 
 class WorkflowsConfig(AppConfig):
-     name = "modules.workflows"
+    name = "modules.workflows"
