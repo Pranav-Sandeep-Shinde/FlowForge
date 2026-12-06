@@ -1,0 +1,10 @@
+﻿export type User = { id: number; username: string; email: string; first_name: string; last_name: string };
+export type Organization = { id: number; name: string; slug: string; created_at: string; updated_at: string };
+export type Membership = { id: number; user_id: number; username: string; role: 'owner' | 'admin' | 'member'; joined_at: string };
+export type Workflow = { id: string; organization_id: number; name: string; description: string; created_by_id: number | null; created_at: string; updated_at: string };
+export type WorkflowNode = { id?: string; node_type: string; name: string; configuration: Record<string, any>; position_x: number; position_y: number };
+export type WorkflowEdge = { id?: string; source_node_id: string; target_node_id: string; source_handle?: string; target_handle?: string };
+export type WorkflowGraph = { workflow: Workflow; nodes: WorkflowNode[]; edges: WorkflowEdge[] };
+export type WorkflowSnapshot = { id: string; workflow_id: string; version: number; name: string; description: string; graph: { nodes: WorkflowNode[]; edges: WorkflowEdge[] }; created_by_id: number | null; created_at: string };
+export type NodeExecution = { id: string; node_id_snapshot: string | null; node_type: string; node_name: string; status: string; input_data: any; output_data: any; error: string; started_at: string | null; finished_at: string | null; created_at: string };
+export type WorkflowExecution = { id: string; organization_id: number; workflow_id: string; triggered_by_id: number | null; trigger_type: string; status: string; input_payload: any; output: any; error: string; created_at: string; started_at: string | null; finished_at: string | null; node_executions: NodeExecution[] };

@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from modules.workflows.models import Workflow, WorkflowEdge, WorkflowNode
+from modules.workflows.models import Workflow, WorkflowEdge, WorkflowNode, WorkflowSnapshot
 
 
 class WorkflowSerializer(serializers.ModelSerializer):
@@ -62,3 +62,19 @@ class WorkflowEdgeSerializer(serializers.Serializer):
 class WorkflowGraphSerializer(serializers.Serializer):
     nodes = WorkflowNodeSerializer(many=True)
     edges = WorkflowEdgeSerializer(many=True)
+
+
+class WorkflowSnapshotSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = WorkflowSnapshot
+        fields = (
+            "id",
+            "workflow_id",
+            "version",
+            "name",
+            "description",
+            "graph",
+            "created_by_id",
+            "created_at",
+        )
+        read_only_fields = fields

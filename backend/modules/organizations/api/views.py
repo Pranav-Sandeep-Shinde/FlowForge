@@ -1,16 +1,19 @@
 from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from modules.organizations.application.organization_service import OrganizationService
 
 from .exceptions import translate_domain_error
+from .permissions import IsOrganizationMember
 from .serializers import (
     AddMemberSerializer,
     ChangeRoleSerializer,
     OrganizationCreateSerializer,
     OrganizationMemberSerializer,
     OrganizationSerializer,
+    OrganizationUpdateSerializer,
 )
 
 
@@ -42,12 +45,26 @@ class OrganizationListCreateView(OrganizationAPIView):
 
 
 class OrganizationDetailView(OrganizationAPIView):
+    permission_classes = [IsAuthenticated, IsOrganizationMember]
+
     def get(self, request, organization_id):
         organization = self.service.get_for_user(request.user, organization_id)
         return Response(OrganizationSerializer(organization).data)
 
+    def patch(self, request, organization_id):
+        payload = OrganizationUpdateSerializer(data=request.data)
+        payload.is_valid(raise_exception=True)
+        organization = self.service.update(request.user, organization_id, **payload.validated_data)
+        return Response(OrganizationSerializer(organization).data)
+
+    def delete(self, request, organization_id):
+        self.service.delete(request.user, organization_id)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
 
 class OrganizationMemberListView(OrganizationAPIView):
+    permission_classes = [IsAuthenticated, IsOrganizationMember]
+
     def get(self, request, organization_id):
         members = self.service.list_members(request.user, organization_id)
         return Response(OrganizationMemberSerializer(members, many=True).data)
@@ -65,6 +82,8 @@ class OrganizationMemberListView(OrganizationAPIView):
 
 
 class OrganizationMemberDetailView(OrganizationAPIView):
+    permission_classes = [IsAuthenticated, IsOrganizationMember]
+
     def patch(self, request, organization_id, user_id):
         payload = ChangeRoleSerializer(data=request.data)
         payload.is_valid(raise_exception=True)

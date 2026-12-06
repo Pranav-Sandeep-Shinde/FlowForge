@@ -108,3 +108,40 @@ class WorkflowEdge(models.Model):
 
     def __str__(self):
         return f"{self.source_node} -> {self.target_node}"
+
+
+class WorkflowSnapshot(models.Model):
+    """Immutable point-in-time snapshot of a workflow graph."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    workflow = models.ForeignKey(
+        Workflow,
+        on_delete=models.CASCADE,
+        related_name="snapshots",
+    )
+    version = models.PositiveIntegerField()
+    name = models.CharField(max_length=150)
+    description = models.TextField(blank=True)
+    graph = models.JSONField(default=dict)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="created_workflow_snapshots",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-version"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["workflow", "version"],
+                name="workflow_snapshot_unique_version",
+            ),
+        ]
+        verbose_name = "Workflow Snapshot"
+        verbose_name_plural = "Workflow Snapshots"
+
+    def __str__(self):
+        return f"{self.workflow} v{self.version}"

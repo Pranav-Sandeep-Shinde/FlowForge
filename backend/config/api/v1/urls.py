@@ -6,5 +6,4 @@ urlpatterns = [
     path("identity/", include("modules.identity.api.urls")),
     path("notifications/", include("modules.notifications.api.urls")),
     path("organizations/", include("modules.organizations.api.urls")),
-    path("workflows/", include("modules.workflows.api.urls")),
 ]

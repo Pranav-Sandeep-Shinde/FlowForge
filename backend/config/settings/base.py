@@ -1,4 +1,4 @@
-"""Shared Django settings for the FlowForge backend."""
+﻿"""Shared Django settings for the FlowForge backend."""
 
 from pathlib import Path
 
@@ -20,13 +20,17 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "corsheaders",
     "rest_framework",
+    "modules.identity.apps.IdentityConfig",
     "modules.organizations.apps.OrganizationsConfig",
     "modules.workflows.apps.WorkflowsConfig",
+    "modules.executions.apps.ExecutionsConfig",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -86,3 +90,5 @@ REST_FRAMEWORK = {
         "rest_framework.permissions.IsAuthenticated",
     ],
 }
+
+CORS_ALLOW_CREDENTIALS = True
